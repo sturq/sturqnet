@@ -1,0 +1,91 @@
+# ipv6_address_prefix.pkt
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname DHCPv6Server
+!
+!
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+ipv6 dhcp pool dhcpv6Pool1
+ address prefix 2001:DB8:1111::/64 lifetime 172800 86400
+ dns-server 2001:DB8:1111::10
+ domain-name pt1.cisco.com
+!
+ipv6 dhcp pool dhcpv6Pool2
+ address prefix 2001:DB8:2222::/64 lifetime 172800 86400
+ dns-server 2001:DB8:2222::10
+ domain-name pt2.cisco.com
+!
+!
+!
+!
+license udi pid CISCO1941/K9 sn FTX1524T420-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+ ipv6 address 2001:DB8:1111::1/64
+ ipv6 nd managed-config-flag
+ ipv6 dhcp server dhcpv6Pool1
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+ ipv6 address 2001:DB8:2222::1/64
+ ipv6 dhcp server dhcpv6Pool2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end

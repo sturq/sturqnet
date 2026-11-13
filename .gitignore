@@ -1,0 +1,10 @@
+android/key.jks
+android/*.apk
+android/out/
+*.log
+pb*.done
+uitest-out/
+dist/
+desktop/node_modules/
+desktop/index.html
+desktop/package-lock.json

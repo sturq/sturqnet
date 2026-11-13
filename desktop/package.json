@@ -1,0 +1,12 @@
+{
+  "name": "sturqnet",
+  "productName": "sturqnet",
+  "version": "1.2.0",
+  "description": "Offline network simulator that reads and writes Packet Tracer files",
+  "author": "sturq",
+  "main": "main.js",
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "45.3.1"
+  }
+}

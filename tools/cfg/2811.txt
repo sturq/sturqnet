@@ -1,0 +1,79 @@
+# ASA security plus license.pkt
+!
+version 12.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ ip address 209.165.200.225 255.255.255.248
+ duplex auto
+ speed auto
+ ipv6 address 2090::225/64
+ ipv6 ospf cost 1
+!
+interface FastEthernet0/1
+ ip address 172.16.3.1 255.255.255.0
+ duplex auto
+ speed auto
+ ipv6 address 1720::1/64
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+ip route 192.168.0.0 255.255.0.0 FastEthernet0/0 
+!
+ip flow-export version 9
+!
+ipv6 route 1920:2::/80 FastEthernet0/0
+ipv6 route 1920:1::/80 FastEthernet0/0
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end

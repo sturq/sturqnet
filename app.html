@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>sturqnet</title>
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#1c2330;--mute:#5d6778;--line:#d3d9e2;--acc:#1f6fb5;--acc-ink:#fff;--ws:#fff;--dev:#1f6fb5;--dev2:#5f9fd8;--dev3:#174f84;--host:#56606f;--host2:#9fd3ff;--term:#fff;--term-ink:#111;--up:#22a33a;--wait:#e09a00;--down:#d23b2e;--cab:#1c2330;--sel:#ffcf33;--bad:#d23b2e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15181d;--panel:#1e232b;--ink:#e3e7ee;--mute:#99a3b3;--line:#333b47;--acc:#4f9be0;--acc-ink:#0b1420;--ws:#181c22;--dev:#3f86cc;--dev2:#78b4ea;--dev3:#2a5f94;--host:#8792a3;--host2:#2f5f86;--term:#0e1014;--term-ink:#e6e6e6;--cab:#c9d1dd}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15181d;--panel:#1e232b;--ink:#e3e7ee;--mute:#99a3b3;--line:#333b47;--acc:#4f9be0;--acc-ink:#0b1420;--ws:#181c22;--dev:#3f86cc;--dev2:#78b4ea;--dev3:#2a5f94;--host:#8792a3;--host2:#2f5f86;--term:#0e1014;--term-ink:#e6e6e6;--cab:#c9d1dd}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);height:100dvh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+input,select,textarea{background:var(--ws);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:34px;min-width:0}
+input.bad{border-color:var(--bad);outline:1px solid var(--bad)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+header .brand{font-weight:700;letter-spacing:.02em;margin-right:6px}
+header .sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+main{position:relative;min-height:0;background:var(--ws)}
+#svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#gdevs text{text-anchor:middle;font-size:11px;fill:var(--ink)}
+#gdevs .hit,#glinks .hit{fill:transparent;stroke:transparent}
+#glinks .hit{stroke-width:16}
+.dev{cursor:pointer}
+.dev.off use{opacity:.45}
+.dev.sel .hit{stroke:var(--sel);stroke-width:2;stroke-dasharray:4 3}
+.c{fill:none;stroke-width:2;stroke:var(--cab)}
+.c.cross{stroke-dasharray:7 4}
+.c.fiber{stroke:#f08a00}
+.c.serial{stroke:#d23b2e}
+.c.console{stroke:#3fa7d6}
+.c.other{stroke:var(--mute);stroke-dasharray:2 3}
+.lt{stroke:var(--ws);stroke-width:1}
+.lt.up{fill:var(--up)}.lt.wait{fill:var(--wait)}.lt.down{fill:var(--down)}
+#hint{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:560px;box-shadow:0 2px 8px #0002}
+#hint[hidden],#empty[hidden]{display:none}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;text-align:center;padding:16px}
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:8px;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);max-height:42dvh}
+#cats,#items{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#cats button{white-space:nowrap}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:84px;padding:4px 6px;font-size:12px}
+.item svg{width:40px;height:32px}
+.item span{white-space:nowrap}
+#events{overflow:auto;font-size:12px;border-left:1px solid var(--line);padding-left:8px}
+#events table{width:100%;border-collapse:collapse}
+#events td,#events th{padding:2px 4px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+#events button{min-height:26px;padding:2px 6px;font-size:12px}
+.ok{color:var(--up);font-weight:600}.fail{color:var(--down);font-weight:600}
+@media (max-width:760px){footer{grid-template-columns:minmax(0,1fr)}#events{border-left:0;padding-left:0;max-height:18dvh}#events:empty{display:none}}
+dialog{padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(960px,calc(100vw - 16px));height:min(720px,calc(100dvh - 16px));max-width:none;max-height:none}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0005}
+.dhead{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.dhead b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs{display:flex;gap:4px;padding:6px 8px 0;overflow-x:auto}
+#dbody{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column}
+@media (max-width:640px){dialog{width:100vw;height:100dvh;border-radius:0;border:0}}
+h3{margin:12px 0 6px;font-size:14px}
+.mute{color:var(--mute)}
+.fld{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:4px 0;max-width:520px}
+@media (max-width:480px){.fld{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.ifrow{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(0,140px) minmax(0,140px);gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+@media (max-width:560px){.ifrow{grid-template-columns:1fr auto}.ifrow input[type=text]{grid-column:span 1}}
+table.ports{border-collapse:collapse;font-size:13px}
+table.ports td,table.ports th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left}
+pre.eq{background:var(--term);color:var(--term-ink);border:1px solid var(--line);border-radius:6px;padding:6px;max-height:180px;overflow:auto;font-size:12px;margin:0}
+.term{flex:1;min-height:200px;overflow:auto;background:var(--term);color:var(--term-ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:13px/1.35 ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;cursor:text}
+.term pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .line{display:flex;white-space:pre}
+.term .cmd{flex:1;border:0;outline:0;background:transparent;padding:0;min-height:0;font:inherit;color:inherit}
+.keys{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.keys button{min-width:44px}
+.apps{display:flex;flex-wrap:wrap;gap:10px}
+.app{width:130px;height:90px;display:flex;align-items:center;justify-content:center;text-align:center}
+.apphead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.browser{display:flex;flex-direction:column;gap:6px;flex:1;min-height:300px}
+.browser form{display:flex;gap:6px}.browser input{flex:1}
+.browser iframe{flex:1;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:240px}
+textarea{width:100%;min-height:160px;font:12px ui-monospace,Consolas,monospace}
+#picker{position:fixed;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;max-height:60dvh;overflow:auto;box-shadow:0 4px 16px #0004;min-width:170px}
+#picker[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,40px);opacity:0;transition:.2s;background:var(--ink);color:var(--panel);padding:8px 12px;border-radius:8px;max-width:calc(100vw - 32px);z-index:30;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sym{display:none}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">sturqnet</span>
+  <button id="bNew" title="New network">New</button>
+  <button id="bOpen" title="Open .pkt or .pka (Ctrl+O)">Open</button>
+  <button id="bSave" title="Save as .pkt (Ctrl+S)">Save</button>
+  <span class="sep"></span>
+  <button data-tool="select" aria-pressed="true" title="Select and move (Esc)">Select</button>
+  <button data-tool="delete" aria-pressed="false" title="Delete a device or cable">Delete</button>
+  <button data-tool="pdu" aria-pressed="false" title="Simple PDU: ping from one device to another">Add PDU</button>
+  <span class="sep"></span>
+  <button id="bFit" title="Fit network to the screen">Fit</button>
+  <input type="file" id="file" accept=".pkt,.pka" hidden>
+</header>
+<main>
+  <svg id="svg" aria-label="Logical workspace">
+    <defs>
+      <symbol id="i-router" viewBox="0 0 48 40"><path d="M4 14v14a20 8 0 0 0 40 0V14z" fill="var(--dev3)"/><ellipse cx="24" cy="14" rx="20" ry="8" fill="var(--dev)"/><path d="M14 10l7 3m-7-3 1 3M34 18l-7-3m7 3-1-3M34 10l-7 3m7-3h-3M14 18l7-3m-7 3h3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+      <symbol id="i-switch" viewBox="0 0 48 40"><path d="M2 16 12 8h34l-10 8z" fill="var(--dev2)"/><path d="M36 16 46 8v14l-10 8z" fill="var(--dev3)"/><rect x="2" y="16" width="34" height="14" fill="var(--dev)"/><path d="M15 10h14l-3-2m3 2-3 2M33 14H19l3-2m-3 2 3 2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+      <symbol id="i-mls" viewBox="0 0 48 40"><path d="M2 14 12 6h34l-10 8z" fill="var(--dev2)"/><path d="M36 14 46 6v18l-10 8z" fill="var(--dev3)"/><rect x="2" y="14" width="34" height="18" fill="var(--dev)"/><path d="M15 8h14l-3-2m3 2-3 2M33 12H19l3-2m-3 2 3 2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="19" cy="23" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></symbol>
+      <symbol id="i-hub" viewBox="0 0 48 40"><path d="M2 20 12 13h34l-10 7z" fill="var(--dev2)"/><path d="M36 20 46 13v9l-10 7z" fill="var(--dev3)"/><rect x="2" y="20" width="34" height="9" fill="var(--dev)"/><path d="M7 24.5h24" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/></symbol>
+      <symbol id="i-pc" viewBox="0 0 48 40"><rect x="8" y="3" width="32" height="23" rx="2" fill="var(--host)"/><rect x="11" y="6" width="26" height="17" fill="var(--host2)"/><rect x="21" y="26" width="6" height="5" fill="var(--host)"/><rect x="13" y="31" width="22" height="4" rx="1" fill="var(--host)"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 48 40"><rect x="10" y="5" width="28" height="20" rx="2" fill="var(--host)"/><rect x="13" y="8" width="22" height="14" fill="var(--host2)"/><path d="M4 33l6-8h28l6 8z" fill="var(--host)"/></symbol>
+      <symbol id="i-server" viewBox="0 0 48 40"><rect x="13" y="1" width="22" height="38" rx="2" fill="var(--host)"/><path d="M16 9h16M16 15h16M16 21h16" stroke="var(--host2)" stroke-width="2"/><circle cx="29" cy="32" r="2" fill="var(--up)"/></symbol>
+      <symbol id="i-other" viewBox="0 0 48 40"><path d="M13 32a8 8 0 0 1-1-16 11 11 0 0 1 21-3 9 9 0 0 1 3 19z" fill="var(--host)"/></symbol>
+    </defs>
+    <g id="world"><g id="glinks"></g><g id="gdevs"></g></g>
+  </svg>
+  <div id="empty">Pick a device below and tap the workspace to place it,<br>or open a .pkt file.</div>
+  <div id="hint" hidden><span id="hintText"></span><button id="hintX">Cancel</button></div>
+</main>
+<footer>
+  <div><nav id="cats" aria-label="Device categories"></nav><div id="items"></div></div>
+  <div id="events" aria-label="PDU list"></div>
+</footer>
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dhead"><b id="dtitle"></b><button id="dclose" aria-label="Close">Close</button></div>
+  <nav id="tabs" role="tablist"></nav>
+  <section id="dbody"></section>
+</dialog>
+<div id="picker" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
